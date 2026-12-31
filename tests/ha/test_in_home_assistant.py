@@ -19,11 +19,11 @@ from pytest_homeassistant_custom_component.common import (
     mock_restore_cache,
 )
 
-import custom_components.mysmartblinds_local as integration
-from custom_components.mysmartblinds_local import blind as blind_module
-from custom_components.mysmartblinds_local import config_flow, protocol
-from custom_components.mysmartblinds_local.const import DOMAIN
-from custom_components.mysmartblinds_local.diagnostics import async_get_config_entry_diagnostics
+import custom_components.mysmartblinds as integration
+from custom_components.mysmartblinds import blind as blind_module
+from custom_components.mysmartblinds import config_flow, protocol
+from custom_components.mysmartblinds.const import DOMAIN
+from custom_components.mysmartblinds.diagnostics import async_get_config_entry_diagnostics
 
 LEFT = "c60504030201"
 RIGHT = "c60504030202"

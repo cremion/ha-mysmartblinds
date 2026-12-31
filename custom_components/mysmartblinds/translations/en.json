@@ -29,7 +29,7 @@
       "choose_one": "Choose at least one blind."
     },
     "abort": {
-      "already_configured": "MySmartBlinds Local is already set up. To add blinds, use its settings.",
+      "already_configured": "MySmartBlinds is already set up. To add blinds, use its settings.",
       "already_in_progress": "The setup is already open.",
       "reconfigure_successful": "The blinds were updated."
     }

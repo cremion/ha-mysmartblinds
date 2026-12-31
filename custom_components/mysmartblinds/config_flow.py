@@ -1,4 +1,4 @@
-"""Setup screens for MySmartBlinds Local."""
+"""Setup screens for MySmartBlinds."""
 
 from __future__ import annotations
 

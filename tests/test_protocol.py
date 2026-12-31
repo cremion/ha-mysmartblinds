@@ -10,7 +10,7 @@ import sys
 import unittest
 from pathlib import Path
 
-PATH = Path(__file__).resolve().parents[1] / "custom_components/mysmartblinds_local/protocol.py"
+PATH = Path(__file__).resolve().parents[1] / "custom_components/mysmartblinds/protocol.py"
 spec = importlib.util.spec_from_file_location("protocol", PATH)
 protocol = sys.modules["protocol"] = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(protocol)

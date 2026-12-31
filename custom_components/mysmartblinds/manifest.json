@@ -1,6 +1,6 @@
 {
-  "domain": "mysmartblinds_local",
-  "name": "MySmartBlinds Local (unofficial)",
+  "domain": "mysmartblinds",
+  "name": "MySmartBlinds (unofficial)",
   "bluetooth": [
     {
       "connectable": true,

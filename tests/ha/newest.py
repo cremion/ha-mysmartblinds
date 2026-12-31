@@ -25,7 +25,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 from uuid import uuid4
 
-DOMAIN = "mysmartblinds_local"
+DOMAIN = "mysmartblinds"
 ROOT = Path(__file__).resolve().parents[2]
 
 if "--requirements" in sys.argv:
@@ -59,7 +59,7 @@ from homeassistant.helpers import (
 from motor import ADDRESS, OTHER, Motor, backup
 
 # A warning about our own code is a failure. Home Assistant's own are not ours to fix.
-warnings.filterwarnings("error", module=r"custom_components\.mysmartblinds_local")
+warnings.filterwarnings("error", module=r"custom_components\.mysmartblinds")
 
 failures = 0
 
@@ -106,7 +106,7 @@ async def start_home_assistant(config):
 
 
 async def scenario(hass, folder):
-    from custom_components.mysmartblinds_local import blind, config_flow
+    from custom_components.mysmartblinds import blind, config_flow
 
     for name in ("async_ble_device_from_address", "async_last_service_info",
                  "async_scanner_by_source", "async_scanner_devices_by_address"):

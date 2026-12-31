@@ -37,7 +37,7 @@ jobs:
       - name: Publish the version in manifest.json, unless it is out already
         shell: bash
         run: |
-          version=$(jq -er .version custom_components/mysmartblinds_local/manifest.json)
+          version=$(jq -er .version custom_components/mysmartblinds/manifest.json)
           existing=$(gh api "repos/$GH_REPO/releases?per_page=100" --paginate --jq '.[] | select(.draft | not) | .tag_name')
           if grep -qxF "v$version" <<< "$existing"; then
             echo "v$version is out already. Nothing to do."

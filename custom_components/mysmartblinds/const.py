@@ -1,6 +1,6 @@
-"""Constants for MySmartBlinds Local."""
+"""Constants for MySmartBlinds."""
 
-DOMAIN = "mysmartblinds_local"
+DOMAIN = "mysmartblinds"
 MANUFACTURER = "MySmartBlinds"
 MODEL = "Tilt motor (first generation)"
 
