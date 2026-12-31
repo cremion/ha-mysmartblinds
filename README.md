@@ -1,4 +1,4 @@
-# MySmartBlinds (unofficial)
+# ha-mysmartblinds
 
 A Home Assistant integration for first-generation MySmartBlinds tilt motors. It controls them over
 Bluetooth, through Home Assistant's own adapters or ESPHome Bluetooth proxies, with no cloud and no
@@ -23,7 +23,7 @@ You need:
   key a motor ignores everything. Backups from an iPhone have not been tried
 - [HACS](https://hacs.xyz)
 
-**If you still have the old cloud integration** (`ha-mysmartblinds` by docBliny), remove it first. Both use the
+**If you still have the old cloud integration** ([docBliny/ha-mysmartblinds](https://github.com/docBliny/ha-mysmartblinds)), remove it first. Both use the
 name `mysmartblinds` inside Home Assistant, so only one can be installed.
 
 **Keep the backup private.** Anyone with it, and in Bluetooth range, can move your blinds. Never
@@ -34,13 +34,12 @@ attach it to an issue.
 1. In Home Assistant, open **HACS**.
 2. Open the three-dot menu at the top right and choose **Custom repositories**.
 3. Paste `https://github.com/cremion/ha-mysmartblinds`, choose the type **Integration**, and add it.
-4. Search HACS for **MySmartBlinds**, open it and download it.
+4. Search HACS for **ha-mysmartblinds**, open it and download it.
 5. Restart Home Assistant.
 
 ## Set up
 
-1. Go to **Settings > Devices & services > Add integration** and choose **MySmartBlinds
-   (unofficial)**.
+1. Go to **Settings > Devices & services > Add integration** and choose **ha-mysmartblinds**.
 2. Upload the backup file.
 3. Choose the blinds to add. Start with one.
 

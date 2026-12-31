@@ -133,7 +133,7 @@ class MySmartBlindsFlow(ConfigFlow, domain=DOMAIN):
                         entry, data=data, options={**entry.options, CONF_ENABLED: enabled}
                     )
                 return self.async_create_entry(
-                    title="MySmartBlinds",
+                    title="ha-mysmartblinds",
                     data=data,
                     options={CONF_ENABLED: enabled, CONF_POLL_MINUTES: DEFAULT_POLL_MINUTES},
                 )
