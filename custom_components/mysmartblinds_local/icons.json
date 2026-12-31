@@ -1,0 +1,15 @@
+{
+  "entity": {
+    "button": { "read": { "default": "mdi:refresh" } },
+    "number": { "open_position": { "default": "mdi:blinds-open" } },
+    "select": { "closing_direction": { "default": "mdi:blinds" } },
+    "sensor": {
+      "battery_charge": { "default": "mdi:battery-charging" },
+      "battery_voltage": { "default": "mdi:flash" },
+      "heard_by": { "default": "mdi:access-point" },
+      "light": { "default": "mdi:brightness-6" },
+      "reported_position": { "default": "mdi:angle-acute" },
+      "solar_voltage": { "default": "mdi:solar-power" }
+    }
+  }
+}

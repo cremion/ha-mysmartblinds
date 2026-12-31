@@ -1,0 +1,91 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Upload your backup",
+        "description": "Upload the backup you exported from the MySmartBlinds app (a .json file). It holds the key of each blind. The keys stay in Home Assistant.",
+        "data": { "backup": "Backup file" },
+        "data_description": { "backup": "The file is deleted from Home Assistant's upload folder once it has been read." }
+      },
+      "reconfigure": {
+        "title": "Upload a newer backup",
+        "description": "Use this after you added, renamed or replaced a blind in the MySmartBlinds app. Settings of blinds you already have are kept.",
+        "data": { "backup": "Backup file" },
+        "data_description": { "backup": "A .json file exported from the MySmartBlinds app." }
+      },
+      "blinds": {
+        "title": "Choose your blinds",
+        "description": "Blinds in the backup: {count}. You can add just one to try it out, and the others later.",
+        "data": { "enabled": "Blinds to add" },
+        "data_description": { "enabled": "Blinds you leave out are never contacted." }
+      }
+    },
+    "error": {
+      "not_a_backup": "This is not a backup from the MySmartBlinds app.",
+      "no_blinds": "There are no blinds in this backup.",
+      "bad_blind": "The address or key of \"{blind}\" in this backup can't be read.",
+      "duplicate_blind": "\"{blind}\" has the same address as another blind in this backup.",
+      "upload_failed": "The upload didn't work. Choose the file again.",
+      "choose_one": "Choose at least one blind."
+    },
+    "abort": {
+      "already_configured": "MySmartBlinds Local is already set up. To add blinds, use its settings.",
+      "already_in_progress": "The setup is already open.",
+      "reconfigure_successful": "The blinds were updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Blinds and readings",
+        "data": { "enabled": "Blinds to use", "poll_minutes": "Read the sensors" },
+        "data_description": {
+          "enabled": "Blinds you leave out are removed from Home Assistant and never contacted.",
+          "poll_minutes": "Only while the sun is up. Each reading uses a little of the blind's battery."
+        }
+      }
+    },
+    "error": { "choose_one": "Choose at least one blind." }
+  },
+  "selector": {
+    "poll_minutes": {
+      "options": {
+        "0": "Never",
+        "15": "Every 15 minutes",
+        "30": "Every 30 minutes",
+        "60": "Every hour"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "solar_charging": { "name": "Solar charging" },
+      "usb_charging": { "name": "USB charging" }
+    },
+    "button": { "read": { "name": "Read now" } },
+    "number": { "open_position": { "name": "Open position" } },
+    "select": {
+      "closing_direction": {
+        "name": "Close to",
+        "state": { "end_0": "0%", "end_100": "100%" }
+      }
+    },
+    "sensor": {
+      "battery": { "name": "Battery" },
+      "battery_charge": { "name": "Battery charge (raw)" },
+      "battery_temperature": { "name": "Battery temperature" },
+      "battery_voltage": { "name": "Battery voltage (raw)" },
+      "heard_by": { "name": "Heard by" },
+      "interior_temperature": { "name": "Interior temperature" },
+      "last_read": { "name": "Last read" },
+      "light": { "name": "Light (raw)" },
+      "reported_position": { "name": "Reported position" },
+      "signal": { "name": "Signal" },
+      "solar_voltage": { "name": "Solar voltage (raw)" }
+    }
+  },
+  "exceptions": {
+    "move_failed": { "message": "Could not move {name}: {error}." },
+    "read_failed": { "message": "Could not read {name}: {error}." }
+  }
+}
