@@ -1,6 +1,6 @@
 {
   "entity": {
-    "button": { "read": { "default": "mdi:refresh" } },
+    "button": { "read": { "default": "mdi:refresh" }, "scan": { "default": "mdi:magnify-scan" } },
     "number": { "open_position": { "default": "mdi:blinds-open" } },
     "select": { "closing_direction": { "default": "mdi:blinds" } },
     "sensor": {

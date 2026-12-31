@@ -34,6 +34,7 @@ async def async_get_config_entry_diagnostics(
                 "failed_reads": blind.failed_reads,
                 "last_error": (blind.last_error or "").replace(blind.address, "**") or None,
                 "settings": blind.settings,
+                "scans": blind.scans,
             }
             for number, blind in enumerate(entry.runtime_data.blinds, 1)
         ],

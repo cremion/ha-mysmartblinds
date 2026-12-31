@@ -12,7 +12,7 @@ import pytest
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import area_registry, device_registry, entity_registry
 from homeassistant.util import dt as dt_util
-from motor import ADDRESS, KEY, OTHER, Motor, backup, sensor_packet
+from motor import ADDRESS, DFU, KEY, OTHER, Motor, _uuid, backup, sensor_packet
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -22,6 +22,7 @@ from pytest_homeassistant_custom_component.common import (
 import custom_components.mysmartblinds as integration
 from custom_components.mysmartblinds import blind as blind_module
 from custom_components.mysmartblinds import config_flow, protocol
+from custom_components.mysmartblinds import scan as scan_module
 from custom_components.mysmartblinds.const import DOMAIN
 from custom_components.mysmartblinds.diagnostics import async_get_config_entry_diagnostics
 
@@ -54,6 +55,7 @@ def motors(enable_custom_integrations):
         patch.object(blind_module, "RETRY_DELAYS", (0, 0, 0)),
         patch.object(blind_module, "SETTLE", 0),
         patch.object(blind_module, "SENSOR_TIMEOUT", 0.05),
+        patch.object(scan_module, "LISTEN", 0),
         patch.object(bluetooth, "async_ble_device_from_address", device),
         patch.object(bluetooth, "async_last_service_info", heard),
         patch.object(bluetooth, "async_scanner_by_source",
@@ -376,6 +378,76 @@ async def test_a_motor_without_a_usable_packet(hass, motors, packet):
     # What did arrive is in the diagnostics.
     assert entry.runtime_data.blinds[0].raw["position"] == "64"
     assert not motors[ADDRESS].connected
+
+
+# Scanning
+
+
+async def scan(hass, entry):
+    """Press the button and return the last scan, by characteristic."""
+    await call(hass, "button", "press", "scan")
+    last = (await async_get_config_entry_diagnostics(hass, entry))["blinds"][0]["scans"][-1]
+    return last, {e["characteristic"][4:8]: e for e in last["entries"]}
+
+
+async def test_a_scan_lists_everything_and_writes_only_the_key(hass, motors):
+    entry = await set_up(hass)
+    motor = motors[ADDRESS]
+    result, found = await scan(hass, entry)
+    assert result["complete"]
+    assert len(result["entries"]) == 10
+    assert motor.writes == [_uuid("1409")]
+    assert motor.moves == []
+    assert not motor.connected
+    assert found["1404"]["value"] == "0102"
+    assert found["1406"]["allows"] == ["write"]
+    assert "value" not in found["1406"]
+    assert found["1651"]["updates"] == [motor.packet.hex()]
+
+
+async def test_a_scan_leaves_firmware_updates_alone(hass, motors):
+    entry = await set_up(hass)
+    _, found = await scan(hass, entry)
+    assert found["1531"]["service"] == DFU
+    assert found["1531"]["value"] == found["1534"]["value"] == "not touched"
+    assert not [uuid for uuid in motors[ADDRESS].touched if uuid.startswith("0000153")]
+
+
+async def test_a_scan_hides_key_name_and_address(hass, motors):
+    entry = await set_up(hass)
+    motors[ADDRESS].packet = b"\x01" + KEY[1:5] + b"\x02"
+    result, found = await scan(hass, entry)
+    assert found["1401"]["value"] == found["1409"]["value"] == found["1405"]["value"] == "hidden"
+    assert found["1651"]["updates"] == ["hidden"]
+    assert not {_uuid("1401"), _uuid("1409")} & set(motors[ADDRESS].touched)
+    assert KEY[1:5].hex() not in json.dumps(result)
+
+
+async def test_a_scan_goes_on_after_a_refusal(hass, motors):
+    entry = await set_up(hass)
+    motors[ADDRESS].refuses = {_uuid("1402")}
+    result, found = await scan(hass, entry)
+    assert result["complete"]
+    assert found["1402"]["error"] == "BleakError"
+    assert found["1404"]["value"] == "0102"
+
+
+async def test_a_dropped_scan_keeps_what_it_has(hass, motors):
+    entry = await set_up(hass)
+    motors[ADDRESS].drops_at = _uuid("1404")
+    with pytest.raises(HomeAssistantError, match="stopped early"):
+        await scan(hass, entry)
+    last = entry.runtime_data.blinds[0].scans[-1]
+    assert not last["complete"]
+    assert last["entries"][1]["value"] == "0000040019"
+    assert len(last["entries"]) == 10
+
+
+async def test_only_the_last_scans_are_kept(hass):
+    entry = await set_up(hass)
+    for _ in range(blind_module.MAX_SCANS + 2):
+        await scan(hass, entry)
+    assert len(entry.runtime_data.blinds[0].scans) == blind_module.MAX_SCANS
 
 
 # The rest

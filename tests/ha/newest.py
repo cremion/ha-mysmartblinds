@@ -106,7 +106,7 @@ async def start_home_assistant(config):
 
 
 async def scenario(hass, folder):
-    from custom_components.mysmartblinds import blind, config_flow
+    from custom_components.mysmartblinds import blind, config_flow, scan
 
     for name in ("async_ble_device_from_address", "async_last_service_info",
                  "async_scanner_by_source", "async_scanner_devices_by_address"):
@@ -130,6 +130,7 @@ async def scenario(hass, folder):
         patch.object(config_flow, "process_uploaded_file", uploaded),
         patch.object(blind, "establish_connection", connect),
         patch.object(blind, "SETTLE", 0),
+        patch.object(scan, "LISTEN", 0),
         patch.object(blind.bluetooth, "async_ble_device_from_address",
                      lambda hass, address, connectable: SimpleNamespace(address=address)),
         patch.object(blind.bluetooth, "async_last_service_info",
@@ -164,6 +165,8 @@ async def scenario(hass, folder):
         name = left.removeprefix("cover.")
         await call("button", "press", f"button.{name}_read_now")
         check("it reads", hass.states.get(f"sensor.{name}_battery").state == "87")
+        await call("button", "press", f"button.{name}_scan")
+        check("it scans", len(entry.runtime_data.blinds[0].scans) == 1)
         await call("number", "set_value", f"number.{name}_open_position", value=40)
         await call("cover", "open_cover_tilt", left)
         check("settings apply", motors[ADDRESS].moves[-1] == 80)

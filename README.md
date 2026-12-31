@@ -6,8 +6,8 @@ hub.
 
 This is not an official MySmartBlinds project.
 
-> **Status: for testing.** The first version was built from other people's findings and tested with
-> stand-in motors only. Add one blind first.
+> **Status: for testing.** One real motor has answered through an ESPHome proxy so far. The rest was tested
+> with stand-in motors. Add one blind first.
 
 ## Will it work with my blinds?
 
@@ -21,7 +21,6 @@ You need:
 - A Bluetooth adapter in Home Assistant, or an ESPHome Bluetooth proxy with `active: true`, near the blinds
 - A backup exported from the MySmartBlinds Android app. It holds each motor's key, and without the
   key a motor ignores everything. Backups from an iPhone have not been tried
-- [HACS](https://hacs.xyz)
 
 **If you still have the old cloud integration** ([docBliny/ha-mysmartblinds](https://github.com/docBliny/ha-mysmartblinds)), remove it first. Both use the
 name `mysmartblinds` inside Home Assistant, so only one can be installed.
@@ -31,11 +30,18 @@ attach it to an issue.
 
 ## Install
 
-1. In Home Assistant, open **HACS**.
-2. Open the three-dot menu at the top right and choose **Custom repositories**.
-3. Paste `https://github.com/cremion/ha-mysmartblinds`, choose the type **Integration**, and add it.
-4. Search HACS for **ha-mysmartblinds**, open it and download it.
-5. Restart Home Assistant.
+**Home Assistant 2026.11 or newer:**
+
+1. Go to **Settings > Marketplace** and select **Add from link** at the top right.
+2. Paste `https://github.com/cremion/ha-mysmartblinds` and select **Add**.
+3. Open **ha-mysmartblinds** in the list and select **Install**.
+4. If Home Assistant asks for a restart, restart it.
+
+**Home Assistant 2026.10, with [HACS](https://hacs.xyz):**
+
+1. In HACS, open the three-dot menu at the top right and choose **Custom repositories**.
+2. Paste the same address, choose the type **Integration**, and add it.
+3. Open **ha-mysmartblinds**, download it, and restart Home Assistant.
 
 ## Set up
 
@@ -75,6 +81,7 @@ blind's device page.
 | Signal, Heard by | How well the best adapter or proxy hears the blind, and which one that is |
 | Last read | When the motor last answered |
 | Read now | Reads the motor right away, without moving it |
+| Scan | Lists everything the motor offers, for the diagnostics. See below |
 
 Three more raw values (battery voltage, battery charge, solar voltage) are switched off to start with.
 
@@ -93,6 +100,15 @@ Assistant doesn't know.
   app. If a blind moves by itself, remove its schedules there.
 - **The keys are stored in Home Assistant**, unencrypted, like those of other integrations. They are also in
   its backups.
+
+## Scan
+
+These motors probably offer more than this integration uses. **Scan** lists every Bluetooth service and
+characteristic of a motor and reads the values that can be read. It takes up to two minutes. It writes nothing
+except the key, which every connection needs, and leaves the firmware update service alone.
+
+The last five scans are in the diagnostics until Home Assistant restarts, so you can scan, change one thing,
+scan again and compare. Values that hold the key, the address or the blind's name are hidden.
 
 ## If something is wrong
 

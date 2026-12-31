@@ -62,7 +62,7 @@
       "solar_charging": { "name": "Solar charging" },
       "usb_charging": { "name": "USB charging" }
     },
-    "button": { "read": { "name": "Read now" } },
+    "button": { "read": { "name": "Read now" }, "scan": { "name": "Scan" } },
     "number": { "open_position": { "name": "Open position" } },
     "select": {
       "closing_direction": {
@@ -86,6 +86,7 @@
   },
   "exceptions": {
     "move_failed": { "message": "Could not move {name}: {error}." },
-    "read_failed": { "message": "Could not read {name}: {error}." }
+    "read_failed": { "message": "Could not read {name}: {error}." },
+    "scan_failed": { "message": "Could not scan {name}: {error}." }
   }
 }
