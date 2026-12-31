@@ -2,6 +2,7 @@
 
 import base64
 import json
+from types import SimpleNamespace
 
 from bleak.exc import BleakError
 
@@ -37,6 +38,32 @@ def backup(*addresses):
     return json.dumps({"user": {"rooms": [{"name": "Office", "blinds": blinds}]}})
 
 
+DFU = "00001530-1212-efde-1523-785feabcd123"
+
+
+def _entry(handle, uuid, *allows):
+    return SimpleNamespace(handle=handle, uuid=uuid, properties=list(allows))
+
+
+def _services():
+    return [
+        SimpleNamespace(uuid=_uuid("1400"), characteristics=[
+            _entry(1, _uuid("1401"), "read", "write"),
+            _entry(3, _uuid("1402"), "read", "indicate"),
+            _entry(5, _uuid("1403"), "read", "write"),
+            _entry(7, _uuid("1404"), "read"),
+            _entry(9, _uuid("1405"), "read"),
+            _entry(11, _uuid("1406"), "write"),
+            _entry(13, _uuid("1409"), "read", "write"),
+            _entry(15, _uuid("1651"), "indicate"),
+        ]),
+        SimpleNamespace(uuid=DFU, characteristics=[
+            _entry(17, "00001531-1212-efde-1523-785feabcd123", "write", "notify"),
+            _entry(19, "00001534-1212-efde-1523-785feabcd123", "read"),
+        ]),
+    ]
+
+
 class Motor:
     """Refuses everything until it has its key, and a second connection at any time."""
 
@@ -51,6 +78,16 @@ class Motor:
         self.packet = sensor_packet()
         # Set to hold a session open just after it connects.
         self.gate = None
+        self.services = _services()
+        self.writes = []
+        self.touched = []
+        # Handles that refuse to be read, and one that ends the connection.
+        self.refuses = {}
+        self.drops_at = None
+
+    @property
+    def is_connected(self):
+        return self.connected
 
     async def connect(self):
         if self.connected:
@@ -72,6 +109,7 @@ class Motor:
 
     async def write_gatt_char(self, uuid, data, response=None):
         assert response, "writes must be confirmed"
+        self.writes.append(uuid)
         if uuid == _uuid("1409"):
             self.unlocked = bytes(data) == KEY
         elif uuid == _uuid("1403"):
@@ -81,12 +119,25 @@ class Motor:
         else:
             raise AssertionError(uuid)
 
-    async def read_gatt_char(self, uuid):
+    async def read_gatt_char(self, which):
         assert self.unlocked, "read without the key"
-        return bytearray({_uuid("1403"): bytes([self.position]),
-                          _uuid("1402"): bytes.fromhex("0000040019")}[uuid])
+        uuid = getattr(which, "uuid", which)
+        self.touched.append(uuid)
+        if uuid == self.drops_at:
+            self.connected = False
+        if uuid in self.refuses or not self.connected:
+            raise BleakError("refused")
+        return bytearray({
+            _uuid("1403"): bytes([self.position]),
+            _uuid("1402"): bytes.fromhex("0000040019"),
+            _uuid("1404"): bytes.fromhex("0102"),
+            # Holds the address, back to front
+            _uuid("1405"): b"\x07" + bytes(reversed(bytes.fromhex(ADDRESS.replace(":", "")))),
+        }[uuid])
 
-    async def start_notify(self, uuid, received):
-        assert self.unlocked and uuid == _uuid("1651")
-        if self.packet:
+    async def start_notify(self, which, received):
+        assert self.unlocked
+        uuid = getattr(which, "uuid", which)
+        self.touched.append(uuid)
+        if uuid == _uuid("1651") and self.packet:
             received(None, bytearray(self.packet))

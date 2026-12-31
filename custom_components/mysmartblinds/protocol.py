@@ -16,6 +16,7 @@ def _uuid(short: str) -> str:
     return f"0000{short}-1212-efde-1600-785feabcd123"
 
 
+NAME = _uuid("1401")
 STATUS = _uuid("1402")
 POSITION = _uuid("1403")
 KEY = _uuid("1409")

@@ -10,6 +10,7 @@ import asyncio
 import logging
 from collections.abc import Awaitable, Callable
 from datetime import datetime
+from typing import Any
 
 from bleak import BleakClient
 from bleak.backends.device import BLEDevice
@@ -21,6 +22,7 @@ from homeassistant.util import dt as dt_util
 
 from . import protocol
 from .const import CLOSE_AT, DEFAULT_CLOSE_AT, DEFAULT_OPEN_AT, OPEN_AT
+from .scan import async_scan
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -32,6 +34,8 @@ SENSOR_TIMEOUT = 6
 SETTLE = 0.5
 # After this many failed reads in a row, the old readings no longer count.
 MAX_FAILED_READS = 3
+# Kept for comparing: what a value means shows in what changes it.
+MAX_SCANS = 5
 
 
 class BlindError(Exception):
@@ -72,6 +76,7 @@ class Blind:
         self.last_error: str | None = None
         # The packets as received, for the diagnostics.
         self.raw: dict[str, str] = {}
+        self.scans: list[dict[str, Any]] = []
 
     @property
     def readings_valid(self) -> bool:
@@ -137,6 +142,21 @@ class Blind:
                 self.last_read = dt_util.utcnow()
             finally:
                 self._changed()
+
+    async def async_scan(self) -> None:
+        """List everything the motor offers. The result is in the diagnostics."""
+        address = bytes.fromhex(self.id)
+        secrets = [self._key, address, address[::-1], self.name.encode(), self.room.encode()]
+
+        async def scan(client: BleakClient) -> None:
+            result = await async_scan(client, secrets)
+            self.scans.append({"time": dt_util.utcnow().isoformat(), **result})
+            del self.scans[:-MAX_SCANS]
+
+        async with self._lock:
+            await self._session(scan)
+        if not self.scans[-1]["complete"]:
+            raise BlindError("the scan stopped early. What it found is in the diagnostics")
 
     async def _read(self, client: BleakClient) -> None:
         position = bytes(await client.read_gatt_char(protocol.POSITION))
