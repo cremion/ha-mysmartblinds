@@ -1,0 +1,19 @@
+{
+  "domain": "mysmartblinds",
+  "name": "ha-mysmartblinds",
+  "bluetooth": [
+    {
+      "connectable": true,
+      "local_name": "SmartBlind_DFU"
+    }
+  ],
+  "codeowners": ["@cremion"],
+  "config_flow": true,
+  "dependencies": ["bluetooth_adapters", "file_upload"],
+  "documentation": "https://github.com/cremion/ha-mysmartblinds",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/cremion/ha-mysmartblinds/issues",
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

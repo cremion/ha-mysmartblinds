@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+secrets.yaml
+.DS_Store
+# Backups from the MySmartBlinds app hold the keys of the blinds
+*[Bb][Aa][Cc][Kk][Uu][Pp]*.json

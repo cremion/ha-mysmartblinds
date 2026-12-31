@@ -1,0 +1,59 @@
+# Publishes a release when a merged pull request raised "version" in manifest.json.
+#
+# Runs after the Checks workflow has passed on main, and tags exactly the commit that was
+# checked. If that version already has a release, it does nothing.
+name: Release
+
+on:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    # "push" and the repository: a pull request from a fork's own "main" must never get here.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      COMMIT: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - name: Publish the version in manifest.json, unless it is out already
+        shell: bash
+        run: |
+          version=$(jq -er .version custom_components/mysmartblinds/manifest.json)
+          existing=$(gh api "repos/$GH_REPO/releases?per_page=100" --paginate --jq '.[] | select(.draft | not) | .tag_name')
+          if grep -qxF "v$version" <<< "$existing"; then
+            echo "v$version is out already. Nothing to do."
+            exit 0
+          fi
+          # A release on an old tag would publish the old code under the new name.
+          if gh api "repos/$GH_REPO/git/ref/tags/v$version" > /dev/null 2>&1; then
+            echo "::error::The tag v$version exists without a release. Delete the tag or raise the version."
+            exit 1
+          fi
+          python3 .github/release_notes.py "$version" > entry.txt
+          tail -n +2 entry.txt > notes.txt
+          gh api "repos/$GH_REPO/releases" \
+            -f tag_name="v$version" \
+            -f target_commitish="$COMMIT" \
+            -f name="$(head -n 1 entry.txt)" \
+            -F body=@notes.txt \
+            -f make_latest=legacy \
+            --jq .html_url
